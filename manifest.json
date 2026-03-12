@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "MacroDesk for Zendesk",
+  "version": "1.3.0",
+  "description": "Instantly insert saved macros into Zendesk with ;;shortcut + Tab",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://*.zendesk.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "options_page": "dashboard.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.zendesk.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

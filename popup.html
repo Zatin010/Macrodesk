@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MacroDesk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #1a1a24;
+      --border: #2a2a3a;
+      --accent: #e8ff47;
+      --accent2: #47ffe8;
+      --text: #f0f0f5;
+      --text-muted: #6b6b85;
+      --danger: #ff4757;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      width: 380px;
+      min-height: 480px;
+      max-height: 600px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .header {
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .logo { display: flex; align-items: center; gap: 8px; }
+    .logo-mark {
+      width: 28px; height: 28px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 12px; color: #0a0a0f;
+    }
+    .logo-text { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; }
+    .logo-text span { color: var(--accent); }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--text-muted);
+    }
+    .no-zendesk-banner {
+      background: rgba(255,71,87,0.08);
+      border-bottom: 1px solid rgba(255,71,87,0.2);
+      padding: 8px 14px; font-size: 11px;
+      color: var(--danger); text-align: center;
+    }
+    .search-wrap {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; color: var(--text);
+      outline: none; transition: border-color 0.2s;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+    .search-input:focus { border-color: var(--accent); }
+    .cat-filter {
+      padding: 10px 14px;
+      display: flex; gap: 6px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0; scrollbar-width: none;
+    }
+    .cat-filter::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      flex-shrink: 0; font-size: 10px;
+      padding: 4px 10px; border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent; color: var(--text-muted);
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      transition: all 0.15s;
+    }
+    .cat-btn.active {
+      background: rgba(232,255,71,0.1);
+      border-color: rgba(232,255,71,0.3);
+      color: var(--accent);
+    }
+    .macros-list {
+      flex: 1; overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    .macro-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      cursor: pointer; transition: background 0.15s;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .macro-item:hover { background: var(--surface2); }
+    .macro-item:hover .insert-btn { opacity: 1; }
+    .macro-info { flex: 1; min-width: 0; }
+    .macro-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 600; font-size: 13px; margin-bottom: 3px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .macro-shortcut-badge {
+      display: inline-block; font-size: 9px;
+      background: rgba(232,255,71,0.1); color: var(--accent);
+      border: 1px solid rgba(232,255,71,0.2);
+      padding: 1px 6px; border-radius: 4px; margin-bottom: 4px;
+    }
+    .macro-preview {
+      font-size: 11px; color: var(--text-muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .insert-btn {
+      flex-shrink: 0; opacity: 0; transition: opacity 0.15s;
+      background: var(--accent); color: #0a0a0f;
+      border: none; border-radius: 6px;
+      padding: 6px 10px; font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500; cursor: pointer;
+      white-space: nowrap; margin-top: 2px;
+    }
+    .insert-btn:hover { background: #d4eb3a; }
+    .tag-dot {
+      flex-shrink: 0; width: 6px; height: 6px;
+      border-radius: 50%; margin-top: 6px;
+    }
+    .footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0; background: var(--surface);
+    }
+    .footer-link {
+      font-size: 11px; color: var(--text-muted);
+      cursor: pointer; transition: color 0.15s; text-decoration: none;
+    }
+    .footer-link:hover { color: var(--accent); }
+    .empty-state { padding: 40px 20px; text-align: center; color: var(--text-muted); }
+    .empty-state .icon { font-size: 32px; margin-bottom: 10px; opacity: 0.3; }
+    .empty-state p { font-size: 12px; line-height: 1.6; }
+    .toast {
+      position: fixed; bottom: 60px; left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--surface);
+      border: 1px solid rgba(232,255,71,0.3);
+      color: var(--accent); padding: 8px 16px;
+      border-radius: 8px; font-size: 12px;
+      opacity: 0; transition: all 0.25s;
+      white-space: nowrap; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    mark { background: rgba(232,255,71,0.25); color: var(--accent); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">
+      <div class="logo-mark">M/</div>
+      <span class="logo-text">Macro<span>Desk</span></span>
+    </div>
+    <div class="status-dot" id="status-dot" title="Ready"></div>
+  </div>
+
+  <div id="zendesk-warning" class="no-zendesk-banner" style="display:none">
+    ⚠ Not on Zendesk — macros will be copied to clipboard
+  </div>
+
+  <div class="search-wrap">
+    <input type="text" class="search-input" id="search" placeholder="🔍 Search macros..." autofocus>
+  </div>
+
+  <div class="cat-filter" id="cat-filter">
+    <button class="cat-btn active" data-cat="all">All</button>
+  </div>
+
+  <div class="macros-list" id="macros-list"></div>
+
+  <div class="footer">
+    <a href="#" class="footer-link" id="open-app-link">⚙ Open MacroDesk</a>
+    <span id="macro-count-footer" style="font-size:11px;color:var(--text-muted);">0 macros</span>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- MV3 COMPLIANT: all JS is external -->
+  <script src="popup.js"></script>
+</body>
+</html>
